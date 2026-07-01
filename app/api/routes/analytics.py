@@ -3,13 +3,16 @@ from app.core.data_loader import df
 from app.schemas.analytic import BrandSummary
 
 router = APIRouter()
-
-
 @router.get("/analytics/brands", response_model=BrandSummary)
 def brand_summary(brand: str):
 
+    brand_normalized = brand.lower().replace(" ", "")
+
     filtered_df = df[
-        df["brand"].str.lower() == brand.lower()
+        df["brand"]
+        .str.lower()
+        .str.replace(" ", "", regex=False)
+        == brand_normalized
     ]
 
     if filtered_df.empty:
